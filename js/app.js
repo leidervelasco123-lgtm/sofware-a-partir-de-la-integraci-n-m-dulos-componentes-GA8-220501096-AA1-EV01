@@ -17,15 +17,32 @@ grid.addEventListener('click', event => { const button = event.target.closest('[
 cartBox.addEventListener('click', event => { const change = event.target.closest('[data-change]'), remove = event.target.closest('[data-remove]'); if (change) cart = changeQuantity(cart, change.dataset.id, Number(change.dataset.change)); if (remove) cart = cart.filter(row => row.id !== remove.dataset.remove); renderCart() });
 search.addEventListener('input', () => renderProducts(search.value));
 form.addEventListener('submit', event => {
-    event.preventDefault(); if (!cart.length || !form.reportValidity()) return; const data = new FormData(form); const order = {
-        const order = createDemoOrder(
-            {
-                name: String(data.get('name')).trim(),
-                email: String(data.get('email')).trim(),
-                address: String(data.get('address')).trim()
-            },
-            cart,
-            cartTotal(cart, PRODUCTS)
-        );
-    }`, createdAt: new Date().toISOString(), customer: { name: String(data.get('name')).trim(), email: String(data.get('email')).trim(), address: String(data.get('address')).trim() }, items: cart.map(row => ({ ...row })), total: cartTotal(cart, PRODUCTS) }; try { const saved = JSON.parse(localStorage.getItem('aorom-orders-v1') || '[]'); localStorage.setItem('aorom-orders-v1', JSON.stringify([...saved, order])); cart = []; saveCart(cart); renderCart(); form.reset(); document.querySelector('#order-message').textContent = `Pedido de prueba ${ order.id } registrado en este navegador.No se realizó ningún cobro.` } catch { document.querySelector('#order-message').textContent = 'No se pudo guardar el pedido en este navegador.' } });
+    event.preventDefault();
+    if (!cart.length || !form.reportValidity()) return;
+
+    const data = new FormData(form);
+    const order = createDemoOrder(
+        {
+            name: String(data.get('name')).trim(),
+            email: String(data.get('email')).trim(),
+            address: String(data.get('address')).trim()
+        },
+        cart,
+        cartTotal(cart, PRODUCTS)
+    );
+
+    try {
+        const saved = JSON.parse(localStorage.getItem('aorom-orders-v1') || '[]');
+        localStorage.setItem('aorom-orders-v1', JSON.stringify([...saved, order]));
+        cart = [];
+        saveCart(cart);
+        renderCart();
+        form.reset();
+        document.querySelector('#order-message').textContent =
+            `Pedido de prueba ${order.id} registrado en este navegador. No se realizó ningún cobro.`;
+    } catch {
+        document.querySelector('#order-message').textContent =
+            'No se pudo guardar el pedido en este navegador.';
+    }
+});
 renderProducts(); renderCart();
